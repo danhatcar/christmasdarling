@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Round two, Tracey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1d1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0b1d1a; --emerald:#145a4a; --rose:#e0457b; --gold:#f4c95d; --cream:#fff6e5; --ink:#241022;
+  --display:"Limelight","Didot","Bodoni 72",Georgia,serif;
+  --body:"Jost","Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{
+  color:var(--cream);font-family:var(--body);overflow-x:hidden;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%,rgba(224,69,123,.38),transparent 70%),
+    radial-gradient(ellipse at 50% 100%,var(--emerald) 0%,var(--night) 70%);
+  background-color:var(--night);
+}
+.stage{
+  min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;text-align:center;
+  padding:max(2.5rem,env(safe-area-inset-top)) 1.25rem max(2.5rem,env(safe-area-inset-bottom));
+}
+/* marquee sign */
+.sign{
+  border:.55rem dotted var(--gold);border-radius:1rem;padding:1.1rem 1.6rem;background:rgba(0,0,0,.35);
+  box-shadow:0 0 2rem rgba(244,201,93,.35),inset 0 0 1.5rem rgba(244,201,93,.15);
+}
+.sign h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,8.5vw,3.4rem);line-height:1.05;color:var(--gold);text-shadow:0 0 1rem rgba(244,201,93,.55)}
+.lede{max-width:30ch;font-size:1.15rem;line-height:1.5;color:#ffd3e1}
+
+/* scratch card */
+.scratch{position:relative;width:min(100%,30rem);border-radius:.9rem}
+#foil{position:absolute;inset:0;width:100%;height:100%;border-radius:.9rem;touch-action:none;cursor:crosshair;transition:opacity .7s}
+.ticket{
+  position:relative;background:var(--cream);color:var(--ink);border-radius:.9rem;text-align:left;
+  display:grid;grid-template-columns:1fr auto;box-shadow:0 1.5rem 3rem rgba(0,0,0,.5);
+}
+.ticket::before,.ticket::after{content:"";position:absolute;right:6.4rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--night)}
+.ticket::before{top:-.7rem}.ticket::after{bottom:-.7rem}
+.main{padding:1.5rem 1.4rem 1.5rem 1.6rem;border-right:2px dashed #c9b89a}
+.kicker{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:#8a6a6a}
+.show{font-family:var(--display);font-size:2rem;line-height:1.05;color:var(--rose);margin-top:.2rem}
+dl{margin-top:1.1rem;display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem}
+dt{color:#7a6a5a}dd{font-weight:500}
+.stub{width:6.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-size:3.2rem;line-height:1;color:var(--rose)}
+.stub small{font-family:var(--body);font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#7a6a5a;margin-bottom:.35rem;text-align:center}
+.skip{background:none;border:0;color:var(--gold);font:500 1rem var(--body);text-decoration:underline;text-underline-offset:.25rem;cursor:pointer;padding:.5rem}
+
+/* after the reveal */
+.after{max-width:36ch;opacity:0;visibility:hidden;transform:translateY(.6rem);transition:opacity .8s .5s,transform .8s .5s,visibility 0s .5s}
+.after.show{opacity:1;visibility:visible;transform:none}
+.note p{line-height:1.5;color:#ffd3e1}
+.note p+p{margin-top:.9rem}
+.sig{font-family:var(--display);font-size:1.5rem;color:var(--gold);margin-top:1.2rem}
+
+/* opening screen */
+.cue{
+  position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1.5rem;text-align:center;
+  background:radial-gradient(ellipse 60% 55% at 50% 38%,rgba(255,236,190,.22),transparent 70%),#050e0c;transition:opacity .6s;
+}
+.cue.gone{opacity:0;pointer-events:none}
+.cue-hat{font-size:clamp(6.5rem,30vw,10rem);line-height:1;filter:drop-shadow(0 0 1.5rem rgba(244,201,93,.55))}
+.cue p{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.1;color:var(--cream);max-width:14ch}
+.cue small{font-size:1.05rem;color:#ffd3e1;max-width:26ch;line-height:1.4}
+.cue button{font:500 1.1rem var(--body);color:var(--ink);background:var(--gold);border:0;border-radius:3rem;padding:.95rem 2.2rem;cursor:pointer;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.5)}
+.cue button:focus-visible,.skip:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+
+@media (max-width:30rem){
+  .ticket::before,.ticket::after{right:5.4rem}
+  .stub{width:5.2rem;font-size:2.6rem}
+  dl{grid-template-columns:1fr;gap:0}dt{margin-top:.5rem;font-size:.85rem}
+  .show{font-size:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){#foil,.after,.cue{transition-duration:.01s;transition-delay:0s}}
+</style>
+</head>
+<body>
+
+<!-- ============ EDIT THESE DETAILS ============ -->
+<script>
+const DETAILS = {
+  from:    "Dan and Kate",
+  show:    "Lucy Darling",
+  date:    "Saturday 29 May 2027",
+  time:    "7:30pm",
+  venue:   "Oval Hall, Sheffield City Hall",
+  tickets: "2",
+  note:    "Your last scratch card was a dud, but this one is a guaranteed winner. Jackpot!"
+};
+</script>
+<!-- ============================================ -->
+
+<main class="stage">
+  <div class="sign"><h1>Let’s try that again</h1></div>
+  <p class="lede">Your last scratch card didn’t win, Tracey. Let’s see if this one is luckier. Scratch away!</p>
+
+  <div class="scratch" id="scratch">
+    <div class="ticket" role="group" aria-label="Ticket details">
+      <div class="main">
+        <div class="kicker">An evening with</div>
+        <div class="show" id="show"></div>
+        <dl>
+          <dt>Date</dt><dd id="date"></dd>
+          <dt>Time</dt><dd id="time"></dd>
+          <dt>Venue</dt><dd id="venue"></dd>
+        </dl>
+      </div>
+      <div class="stub"><small>Admit</small><span id="tickets"></span></div>
+    </div>
+    <canvas id="foil" aria-hidden="true"></canvas>
+  </div>
+  <button class="skip" id="skip" type="button">Can’t scratch? Tap to reveal</button>
+
+  <div class="after" id="after">
+    <div class="note" id="note"></div>
+    <p class="sig" id="sig"></p>
+  </div>
+</main>
+
+<div class="cue" id="cue">
+  <div class="cue-hat" aria-hidden="true">🎩</div>
+  <p>Tracey… you opened your last card early, didn’t you?</p>
+  <small>Don’t worry. This one is worth the wait.</small>
+  <button id="go" type="button">Guilty! Show me</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const d = DETAILS;
+$("show").textContent = d.show.toUpperCase();
+$("date").textContent = d.date;
+$("time").textContent = d.time;
+$("venue").textContent = d.venue;
+$("tickets").textContent = d.tickets;
+d.note.replace(/([.!?])\s+/g, "$1|").split("|").forEach(function (t, i, a) {
+  const p = document.createElement("p");
+  p.textContent = i === a.length - 1 ? t + " 🥂" : t;
+  $("note").appendChild(p);
+});
+$("sig").textContent = "Love, " + d.from + " ✨";
+
+$("go").addEventListener("click", function () {
+  $("cue").classList.add("gone");
+  setTimeout(function () { $("cue").style.display = "none"; }, 700);
+});
+
+/* ---- scratch card ---- */
+const box = $("scratch"), c = $("foil"), ctx = c.getContext("2d");
+let touched = false, drawing = false, last = null, done = false;
+
+function setup() {
+  const r = box.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, "#f7dc8a"); g.addColorStop(.35, "#d9a93b"); g.addColorStop(.6, "#f9e7ac"); g.addColorStop(1, "#c9922a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  for (let i = 0; i < 260; i++) {
+    ctx.fillStyle = "rgba(255,255,255," + (Math.random() * .35) + ")";
+    ctx.fillRect(Math.random() * r.width, Math.random() * r.height, 2, 2);
+  }
+  ctx.fillStyle = "#7a5a14"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "26px Limelight, Georgia, serif";
+  ctx.fillText("SCRATCH HERE", r.width / 2, r.height / 2 - 4);
+  ctx.font = "500 15px Jost, Helvetica, sans-serif";
+  ctx.fillText("use your finger ✨", r.width / 2, r.height / 2 + 26);
+}
+setup();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!touched) setup(); });
+window.addEventListener("resize", function () { if (!touched) setup(); });
+
+function pos(e) { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function stroke(a, b) {
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 46;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+}
+function cleared() {
+  const px = ctx.getImageData(0, 0, c.width, c.height).data; let n = 0, t = 0;
+  for (let i = 3; i < px.length; i += 148) { t++; if (px[i] < 128) n++; }
+  return n / t;
+}
+function reveal() {
+  if (done) return; done = true;
+  c.style.opacity = 0; c.style.pointerEvents = "none";
+  setTimeout(function () { c.style.display = "none"; }, 800);
+  $("skip").hidden = true;
+  $("after").classList.add("show");
+}
+c.addEventListener("pointerdown", function (e) {
+  drawing = touched = true; c.setPointerCapture(e.pointerId);
+  last = pos(e); stroke(last, last);
+});
+c.addEventListener("pointermove", function (e) {
+  if (!drawing) return; const p = pos(e); stroke(last, p); last = p;
+});
+function end() { if (!drawing) return; drawing = false; if (cleared() > .45) reveal(); }
+c.addEventListener("pointerup", end);
+c.addEventListener("pointercancel", end);
+$("skip").addEventListener("click", reveal);
+</script>
+</body>
+</html>
